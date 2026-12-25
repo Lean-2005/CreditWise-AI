@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Create account | CreditWise AI{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-visual"><div class="brand"><span class="brand-mark">C</span> CreditWise <b>AI</b></div><div class="visual-copy"><span class="eyebrow light">START WITH A CLEAR PICTURE</span><h1>Make your next money move a wiser one.</h1><p>Track the habits that influence credit health and get practical next steps.</p></div><div class="visual-bottom">Your progress starts here.</div></section>
+  <section class="auth-panel"><div class="auth-card">
+    <span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p class="muted">It only takes a moment.</p>
+    <form method="post" class="form-stack">
+      <label>Full name<input name="name" placeholder="Your name" required></label>
+      <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+      <label>Password<input type="password" name="password" minlength="8" placeholder="At least 8 characters" required></label>
+      <button class="btn primary full" type="submit">Create account <span>→</span></button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    <p class="fine-print">Use sample or fictional information for this demo.</p>
+  </div></section>
+</div>
+{% endblock %}

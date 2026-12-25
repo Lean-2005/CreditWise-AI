@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Dashboard | CreditWise AI{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">C</span> CreditWise <b>AI</b></a>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link active" href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+    <a class="nav-link" href="#recommendations"><span>✧</span> Improvement plan</a>
+    <a class="nav-link" href="#simulator"><span>◷</span> Score simulator</a>
+    <div class="sidebar-bottom"><div class="user-mini"><div class="avatar">{{ current_user.name[:1]|upper }}</div><div><b>{{ current_user.name }}</b><small>Personal account</small></div></div><a class="logout" href="{{ url_for('logout') }}">Log out ↗</a></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><span class="eyebrow">YOUR FINANCIAL SNAPSHOT</span><h1>Good day, {{ current_user.name.split(' ')[0] }} 👋</h1><p class="muted">A clearer view of your credit habits starts here.</p></div><div class="date-chip">◷ &nbsp; {{ today.strftime('%d %b %Y') }}</div></header>
+    <section class="stats-grid">
+      <article class="stat-card score-card"><div class="stat-heading">Credit health indicator <span class="info-dot" title="Educational estimate only">i</span></div><div class="score-row"><div class="score-ring" style="--progress: {{ ((analysis.score - 300) / 600 * 100)|round }}%"><div><strong>{{ analysis.score }}</strong><small>out of 900</small></div></div><div><span class="status {{ analysis.tone }}">{{ analysis.rating }}</span><p class="score-caption">Illustrative indicator</p></div></div><div class="progress-track"><span style="width:{{ ((analysis.score - 300) / 600 * 100)|round }}%"></span></div><small class="muted">Based on the financial details you entered</small></article>
+      <article class="stat-card"><div class="stat-heading">Credit utilisation <span class="stat-icon">◉</span></div><div class="stat-number">{{ analysis.utilisation }}<small>%</small></div><p class="muted">Of your total card limit used</p><div class="mini-track"><span style="width:{{ [analysis.utilisation,100]|min }}%"></span></div><div class="stat-foot">Available credit <b>₹{{ "{:,.0f}".format(analysis.available_credit) }}</b></div></article>
+      <article class="stat-card"><div class="stat-heading">Outstanding loan balance <span class="stat-icon">↗</span></div><div class="stat-number currency">₹{{ "{:,.0f}".format(current_user.loan_balance) }}</div><p class="muted">Total balance you entered</p><div class="stat-foot">Monthly income <b>₹{{ "{:,.0f}".format(current_user.monthly_income) }}</b></div></article>
+    </section>
+    <section class="content-grid">
+      <article class="panel"><div class="panel-head"><div><span class="eyebrow">YOUR CREDIT PROFILE</span><h3>Financial details</h3></div><span class="panel-icon">⌁</span></div><p class="muted small">Update your figures to refresh your educational credit-health indicator.</p>
+        <form method="post" action="{{ url_for('profile') }}" class="details-form">
+          <label>Monthly income (₹)<input type="number" min="0" step="1" name="monthly_income" value="{{ current_user.monthly_income }}" required></label>
+          <label>Credit card limit (₹)<input type="number" min="0" step="1" name="card_limit" value="{{ current_user.card_limit }}" required></label>
+          <label>Current card balance (₹)<input type="number" min="0" step="1" name="card_balance" value="{{ current_user.card_balance }}" required></label>
+          <label>Missed payments (reported)<input type="number" min="0" max="50" name="missed_payments" value="{{ current_user.missed_payments }}" required></label>
+          <label class="wide">Outstanding loan balance (₹)<input type="number" min="0" step="1" name="loan_balance" value="{{ current_user.loan_balance }}" required></label>
+          <button class="btn primary" type="submit">Save details <span>→</span></button>
+        </form>
+      </article>
+      <article class="panel utilisation-panel"><div class="panel-head"><div><span class="eyebrow">SPENDING INSIGHT</span><h3>Credit utilisation</h3></div></div><div class="chart-wrap"><canvas id="utilChart" data-used="{{ analysis.utilisation }}"></canvas></div><div class="legend"><span><i class="dot used"></i> Used credit</span><span><i class="dot free"></i> Available limit</span></div><div class="insight-box"><b>{% if analysis.utilisation <= 30 %}Nice progress!{% else %}Room to improve{% endif %}</b><p>{% if analysis.utilisation <= 30 %}Your entered utilisation is within the commonly suggested 30% guideline.{% else %}Consider reducing revolving balances where possible. The 30% guideline is not a guarantee of a score change.{% endif %}</p></div></article>
+    </section>
+    <section class="panel recommendations" id="recommendations"><div class="panel-head"><div><span class="eyebrow">PERSONALISED NEXT STEPS</span><h3>Your improvement plan</h3></div><span class="sparkle">✧</span></div><div class="tip-grid">{% for tip in analysis.tips %}<article class="tip-card"><div class="tip-top"><span class="tip-symbol">{% if loop.index == 1 %}✓{% elif loop.index == 2 %}◉{% else %}↗{% endif %}</span><span class="tip-tag">{{ tip.tag }}</span></div><h4>{{ tip.title }}</h4><p>{{ tip.detail }}</p></article>{% endfor %}</div></section>
+    <section class="panel simulator" id="simulator"><div class="panel-head"><div><span class="eyebrow">EXPLORE A WHAT-IF SCENARIO</span><h3>Credit habit simulator</h3></div><span class="panel-icon">◷</span></div><p class="muted small">Try a different card balance and missed-payment count to see how the educational indicator responds. This is not a bureau-score prediction.</p><div class="sim-controls"><label>Card balance <b id="balanceLabel">₹{{ "{:,.0f}".format(current_user.card_balance) }}</b><input id="simBalance" type="range" min="0" max="{{ [current_user.card_limit, 1000]|max }}" step="500" value="{{ current_user.card_balance }}"></label><label>Missed payments <b id="missedLabel">{{ current_user.missed_payments }}</b><input id="simMissed" type="range" min="0" max="6" step="1" value="{{ current_user.missed_payments }}"></label><div class="sim-result"><span>Illustrative indicator</span><strong id="simScore">{{ analysis.score }}</strong><small id="simRating">{{ analysis.rating }}</small></div></div><p class="sim-note" id="simMessage">{{ analysis.score_note }}</p></section>
+    <footer class="footer-note">CreditWise AI is an educational demonstration. It does not access CIBIL or any credit bureau, provide lending decisions, or calculate an official credit score.</footer>
+  </main>
+</div>
+<script>window.CREDITWISE = { limit: {{ current_user.card_limit|tojson }}, balance: {{ current_user.card_balance|tojson }}, missed: {{ current_user.missed_payments|tojson }} };</script>
+{% endblock %}
